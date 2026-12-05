@@ -1,6 +1,6 @@
-# 【GO】REST APIプロジェクト作成方法
+# 【GO】REST API（net/httpを使った方法）
 
-- net/httpパッケージを使用したREST APIを構築
+- net/httpパッケージ（標準ライブラリ）を使用したREST APIを構築
 
 > ディレクトリ構成
 
@@ -20,14 +20,24 @@ project
 |---|---|
 | net/http | https://pkg.go.dev/net/http |
 
-## 1.モジュール作成
+## 1.GoでのREST APIの特徴
+
+- 標準ライブラリだけで実用的なAPIが可能
+  - `net/http`が充実
+- JSONと構造体（struct）の相性が良い
+  - 直感的なマッピング
+  - 静的型付けによる安全性
+- リクエストごとの自動並行処理
+  - ゴルーチン処理
+
+## 2.モジュール作成
 
 ```sh
 cd project
 go mod init project-api
 ```
 
-## 2.ハンドラー・ルーティングを作成
+## 3.ハンドラー・ルーティングを作成
 
 - project/internal/sample/sample.go
 
@@ -68,11 +78,8 @@ func (h *Handler) Hello(w http.ResponseWriter, r *http.Request) {
 |---|---|---|
 | `http.StatusOK` | 200 | 成功（取得・更新） |
 | `http.StatusCreated` | 201 | 登録成功（POST） |
-| `http.StatusNoContent` | 204 | 成功したが返す本文がない（DELETE） |
 | `http.StatusBadRequest` | 400 | リクエストの形式が間違っている（idが数値でない、JSONが壊れているなど） |
 | `http.StatusNotFound` | 404 | データが見つからない |
-| `http.StatusConflict` | 409 | 重複している（同じISBNがすでにあるなど） |
-| `http.StatusUnprocessableEntity` | 422 | 入力値のチェックでエラー（タイトルが空など） |
 | `http.StatusInternalServerError` | 500 | サーバー内部のエラー（DBエラーなど） |
 
 ## 3.main.go作成
@@ -83,7 +90,6 @@ func (h *Handler) Hello(w http.ResponseWriter, r *http.Request) {
 package main
 
 import (
-	"context"
 	"log"
 	"net/http"
 
@@ -96,12 +102,11 @@ func main() {
 	mux := http.NewServeMux()
 
 	// GET: /hello
-	// mux.HandleFunc("GET /hello", helloHandler)
 	sample.NewHandler().Register(mux)
 
 	log.Println("サーバー起動: http://localhost:8000")
 
-	// http.ListenAndServe(":8000", mux):サーバー応答
+	// http.ListenAndServe(":8000", mux):サーバー起動（リクエストの待ち受け）
 	log.Fatal(http.ListenAndServe(":8000", mux))
 }
 
