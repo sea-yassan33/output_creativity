@@ -1,0 +1,55 @@
+name: ${COMPOSE_PROJECT_NAME:?.env に COMPOSE_PROJECT_NAME を設定してください}
+
+services:  
+  db:
+    image: postgres:18-trixie
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-work}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-work}
+      POSTGRES_DB: ${POSTGRES_DB:-workdb}
+      TZ: Asia/Tokyo
+      PGTZ: Asia/Tokyo
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale-provider=icu --icu-locale=ja-JP --locale=C.UTF-8"
+    command: >
+      postgres
+      -c timezone=Asia/Tokyo
+      -c log_timezone=Asia/Tokyo
+      -c client_encoding=UTF8
+    ports:
+      - "127.0.0.1:15432:5432" # ホストからDB接続
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+  work:
+    build: .
+    working_dir: /work
+    volumes:
+      - ./work:/work
+      - npm-cache:/root/.npm
+      - venv:/opt/venv
+      - uv-cache:/root/.cache/uv
+      - venv:/opt/venv
+    ports:
+      - "127.0.0.1:8000:8000" # FastAPI等
+      - "127.0.0.1:3000:3000" # Next.js等
+    environment:
+      TZ: Asia/Tokyo
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-work}:${POSTGRES_PASSWORD:-work}@db:5432/${POSTGRES_DB:-workdb}
+      UV_PROJECT_ENVIRONMENT: /opt/venv   # .venv をバインドマウントと分ける
+      WATCHPACK_POLLING: "true" # Next.js のホットリロード 
+    depends_on:
+      db:
+        condition: service_healthy
+    stdin_open: true # CMD ["bash"] で起動
+    tty: true
+
+volumes:
+  db-data:
+  npm-cache:
+  uv-cache:
+  venv:
