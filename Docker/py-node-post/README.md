@@ -86,3 +86,23 @@ vi compose.yaml
 docker compose up -d
 docker compose ps
 ```
+
+## postgrase接続方法
+
+## 接続方法
+
+```sh
+## DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+psql "$DATABASE_URL"
+```
+
+## コマンド
+
+|コマンド|何ができるか|
+|:----|:----|
+|\l|データベースの一覧を表示する|
+|\c DB名|指定したデータベースに**接続（切り替え）する|
+|\dt|現在のDBにあるテーブル一覧**を表示する|
+|\d テーブル名|テーブルの**列構成（型や制約）**を確認する|
+|\du|ユーザー（ロール）一覧を表示する|
+|\q|psqlを**終了（ログアウト）**する|
