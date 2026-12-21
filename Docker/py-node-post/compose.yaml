@@ -33,7 +33,6 @@ services:
       - npm-cache:/root/.npm
       - venv:/opt/venv
       - uv-cache:/root/.cache/uv
-      - venv:/opt/venv
     ports:
       - "127.0.0.1:8000:8000" # FastAPI等
       - "127.0.0.1:3000:3000" # Next.js等
