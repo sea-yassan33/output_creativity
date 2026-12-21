@@ -6,11 +6,17 @@ SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 # --- uv (公式イメージからバイナリだけコピー) ---
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /usr/local/bin/
 
-# Node.js LTS / Git / 日本語ロケール / タイムゾーン / psql クライアント
+# Node.js LTS / Git / 日本語ロケール / タイムゾーン / postgresql-client-18
 RUN apt-get update \
+ && apt-get install -y --no-install-recommends curl ca-certificates \
+ && install -d /usr/share/postgresql-common/pgdg \
+ && curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc \
+      https://www.postgresql.org/media/keys/ACCC4CF8.asc \
+ && echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt trixie-pgdg main" \
+      > /etc/apt/sources.list.d/pgdg.list \
+ && apt-get update \
  && apt-get install -y --no-install-recommends \
-      curl unzip vim-nox locales tzdata ca-certificates git postgresql-client \
-      libatomic1 \
+      unzip vim-nox locales tzdata git postgresql-client-18 libatomic1 \
  && sed -i 's/^# *\(en_US.UTF-8\)/\1/' /etc/locale.gen \
  && locale-gen \
  && rm -rf /var/lib/apt/lists/*
